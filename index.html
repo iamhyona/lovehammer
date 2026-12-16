@@ -61,18 +61,18 @@ svg{display:block}
 #hammer.hit{transform:translate(-75%,-80%) rotate(-30deg);transition:transform .05s}
 
 /* 화면 패널 */
-.screen{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;z-index:10}
+.screen{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;z-index:10}
 .screen.on{display:flex}
 .screen.dim{background:rgba(5,8,25,.82)}
 h1{font-size:38px;font-weight:900;letter-spacing:1px;color:var(--gold);text-align:center}
 h1 small{display:block;font-size:15px;color:var(--sub);font-weight:700;letter-spacing:4px;margin-bottom:4px}
 .faces{display:flex;gap:8px;margin:6px 0 10px}
 .faces img{width:64px;height:64px;border-radius:50%;border:4px solid #4a2f19;background:#7a5230;object-fit:cover}
-.btn{width:240px;padding:14px 0;border-radius:14px;font-size:18px;font-weight:800;background:var(--panel2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px}
+.btn{width:240px;padding:10px 0;border-radius:12px;font-size:17px;font-weight:800;background:var(--panel2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px}
 .btn.main{background:var(--accent);color:#06102e;border-color:var(--accent)}
 .btn svg{width:20px;height:20px}
 .row{display:flex;gap:8px;width:240px}
-.row .btn{flex:1;width:auto;font-size:15px;padding:11px 0}
+.row .btn{flex:1;width:auto;font-size:15px;padding:8px 0}
 .row .btn.sel{background:var(--gold);color:#2a1c00;border-color:var(--gold)}
 .card{position:relative;width:100%;max-width:330px;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:12px}
 .card h2{font-size:22px}
@@ -84,9 +84,6 @@ h1 small{display:block;font-size:15px;color:var(--sub);font-weight:700;letter-sp
 .x svg{width:16px;height:16px}
 .big{font-size:52px;font-weight:900;color:var(--gold)}
 .sub{color:var(--sub);font-size:14px}
-.pname{width:240px!important;font-size:17px!important;font-weight:700}
-.pname.err{border-color:var(--red)!important;animation:shake .3s}
-@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 input{user-select:text;-webkit-user-select:text;width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--text);font-size:16px;font-family:inherit;text-align:center}
 .rank{width:100%;max-height:300px;overflow:auto}
 .rank div{display:flex;justify-content:space-between;padding:8px 6px;border-bottom:1px solid var(--line);font-size:15px}
@@ -100,7 +97,6 @@ input{user-select:text;-webkit-user-select:text;width:100%;padding:12px;border-r
 /* 하단 문구 */
 #credit{position:relative;z-index:11;padding:8px 14px calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:12px;line-height:1.6;color:var(--sub);pointer-events:none}
 #credit b{color:var(--text);font-weight:700}
-#credit em{display:block;font-style:normal;font-size:11px;opacity:.8}
 .screen{bottom:var(--creditH,72px)}
 </style>
 </head>
@@ -114,13 +110,12 @@ input{user-select:text;-webkit-user-select:text;width:100%;padding:12px;border-r
   <div id="timebar"><div id="timefill"></div></div>
   <div id="combo"></div>
   <div id="board"></div>
-  <div id="credit"><b>개발자</b> : 박종배<br><b>개발 목적</b> : 사랑의 뿅 망치로 스트레스 해소와<br>친근감과 유대감 상승<em>* 비상업용으로 배포</em></div>
+  <div id="credit"><b>개발자</b> : 박종배<br><b>개발 목적</b> : 사랑의 뿅 망치로 스트레스 해소와<br>친근감과 유대감 상승</div>
 
   <!-- 시작 화면 -->
   <div class="screen on" id="sTitle">
     <h1><small>두더지 잡기</small>사랑의 뿅 망치</h1>
     <div class="faces"><img data-f="0" alt=""><img data-f="1" alt=""><img data-f="2" alt=""><img data-f="3" alt=""></div>
-    <input id="pname" class="pname" maxlength="8" placeholder="이름을 입력하세요" autocomplete="off">
     <div class="row" id="lvRow">
       <button class="btn" data-lv="0">쉬움</button>
       <button class="btn" data-lv="1">보통</button>
@@ -228,7 +223,6 @@ for(let i=0;i<12;i++){
 /* 상태 */
 let score=0,timeLeft=GAME_TIME,combo=0,maxCombo=0,hits=0,playing=false,spawnT=0,lastT=0,raf=0,back='sTitle';
 $('best').textContent=store.get('best',0);
-$("pname").value=store.get("name","");$("pname").addEventListener("input",()=>$("pname").classList.remove("err"));
 
 function setScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{sfx('tap');back='sTitle';if(b.dataset.open==='sRank')drawRank();setScreen(b.dataset.open)});
@@ -248,9 +242,7 @@ $('bHome').onclick=()=>{sfx('tap');back='sTitle';setScreen('sTitle')};
 let counting=false;
 function start(){
   if(counting)return;
-  const pn=$("pname").value.trim();
-  if(!pn){setScreen("sTitle");back="sTitle";const p=$("pname");p.classList.remove("err");void p.offsetWidth;p.classList.add("err");p.focus();return}
-  store.set("name",pn);$("pname").blur();counting=true;
+  counting=true;
   audioInit();sfx('tap');
   score=0;timeLeft=GAME_TIME;combo=0;maxCombo=0;hits=0;showCombo();
   cells.forEach(reset);updateHud();
@@ -330,7 +322,7 @@ function vib(ms){if(opt.vib&&navigator.vibrate)navigator.vibrate(ms)}
 /* 키보드 */
 const KEYMAP={Digit1:0,Digit2:1,Digit3:2,KeyQ:3,KeyW:4,KeyE:5,KeyA:6,KeyS:7,KeyD:8,KeyZ:9,KeyX:10,KeyC:11}; // 한글 입력 상태에서도 동작하도록 자판 위치로 판단
 document.addEventListener('keydown',e=>{
-  if(e.target.tagName==="INPUT"){if(e.key==="Enter")(e.target.id==="pname"?start():$("bSave").click());return}
+  if(e.target.tagName==="INPUT"){if(e.key==="Enter")$("bSave").click();return}
   const k=e.code;
   if(k in KEYMAP&&playing){whack(KEYMAP[k]);return}
   if(e.code==='Space'&&!playing){e.preventDefault();const s=document.querySelector('.screen.on');if(s&&(s.id==='sTitle'||s.id==='sOver'))start()}
@@ -353,7 +345,7 @@ function end(){
 }
 $('bSave').onclick=()=>{
   if($('bSave').disabled)return;
-  const n=$("name").value.trim()||store.get("name","")||"익명";store.set("name",n);$("pname").value=n;
+  const n=$("name").value.trim()||store.get("name","")||"익명";store.set("name",n);
   const list=store.get('rank',[]);list.push({n,s:score,lv:LV[lv].name,d:Date.now()});
   list.sort((a,b)=>b.s-a.s);store.set('rank',list.slice(0,30));
   $('bSave').disabled=true;
